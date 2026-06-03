@@ -1,0 +1,75 @@
+# PQM-1 - Post-Quantum Mnemonic v1.
+#
+# Open-source artifact (Apache-2.0, see ./LICENSE). ZERO chain types: a
+# clean mnemonic/payload/KDF API so any project can define its own account
+# profile on top.
+#
+# Status: Experimental / Research. NOT audited. Runs on a testnet, NOT in
+# production. Do not deploy where a failure has real consequences.
+[package]
+name = "pqm1"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.93"
+authors = ["Mono Labs R&D LLC"]
+license = "Apache-2.0"
+description = "Experimental post-quantum mnemonic payload format: BIP-39 24-word payloads with algorithm/version tags and SHAKE256 ML-DSA seed derivation. Unaudited."
+repository = "https://github.com/monolythium/pqm1"
+homepage = "https://github.com/monolythium/pqm1"
+documentation = "https://docs.rs/pqm1"
+readme = "README.md"
+keywords = ["post-quantum", "mnemonic", "mldsa", "bip39", "wallet"]
+categories = ["cryptography", "encoding"]
+
+[dependencies]
+# BIP-39 English wordlist + entropy/checksum routines. PQM-1 reuses only the
+# word encoding; it does not use BIP-32/BIP-44 derivation.
+bip39 = { version = "2", default-features = false, features = ["std"] }
+# SHAKE256 (FIPS-202) for domain-separated ML-DSA seed derivation.
+sha3 = "0.10"
+# Secret-bearing payload/seed buffers wiped on drop.
+zeroize = { version = "1.7", features = ["derive"] }
+# Caller-supplied RNG for mnemonic generation.
+rand_core = "0.6"
+# Error surface.
+thiserror = "1.0"
+
+[dev-dependencies]
+hex = "0.4"
+
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+unreachable_pub = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+# Pedantic / nursery lints accepted as noise. These track the toolchain's
+# style heuristics, not correctness, and keeping them explicit makes the crate
+# stable under normal toolchain bumps.
+too_many_lines = "allow"
+significant_drop_tightening = "allow"
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+missing_const_for_fn = "allow"
+similar_names = "allow"
+redundant_pub_crate = "allow"
+option_if_let_else = "allow"
+doc_markdown = "allow"
+cast_possible_truncation = "allow"
+cast_sign_loss = "allow"
+cast_precision_loss = "allow"
+cast_lossless = "allow"
+cast_possible_wrap = "allow"
