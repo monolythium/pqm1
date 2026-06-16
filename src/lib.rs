@@ -200,9 +200,7 @@ impl Pqm1Payload {
     /// Raw 32-byte payload.
     #[must_use]
     pub fn as_bytes(&self) -> [u8; PQM1_PAYLOAD_LEN] {
-        let mut out = [0u8; PQM1_PAYLOAD_LEN];
-        out.copy_from_slice(self.bytes.as_ref());
-        out
+        *self.bytes
     }
 
     /// Decode a 24-word BIP-39 English-wordlist phrase into a PQM-1 payload.
