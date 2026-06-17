@@ -9,6 +9,17 @@
 //! Chains define their own profile domain and account/address derivation above
 //! this API.
 //!
+//! ## Why the payload is self-describing
+//!
+//! Bytes 0-1 of the payload are an algorithm tag and a version byte, not
+//! entropy. Because PQM-1 phrases are BIP-39-compatible they are otherwise
+//! indistinguishable from classical secp256k1 seed phrases; the tag lets a
+//! wallet recognise the scheme and reject a mismatch instead of silently
+//! deriving the wrong key (an address-loss footgun). The version byte keeps the
+//! 24-word format forward-compatible with future algorithms. Both bytes are
+//! bound into the SHAKE256 seed derivation. See `README.md` for the full
+//! rationale.
+//!
 //! ## Minimal usage
 //! ```
 //! use pqm1::{Pqm1Payload, Pqm1Profile};

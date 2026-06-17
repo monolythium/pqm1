@@ -31,6 +31,35 @@ monolythium.pqm1.v1.mldsa65
 Other chains can adopt the same PQM-1 payload shape while defining their own
 profile domain and account/address derivation.
 
+## Why the first two bytes
+
+PQM-1 is deliberately BIP-39-compatible — same 24 words, English wordlist, and
+checksum — so wallets inherit word validation, recovery UX, and existing tooling
+for free. That compatibility has a sharp edge: a PQM-1 phrase is
+**byte-indistinguishable from a classical (secp256k1) BIP-39 seed phrase**.
+Without an in-band marker, a classical wallet would silently derive a secp256k1
+key from a PQM-1 phrase — a different, wrong address — and a PQM-1 wallet would
+just as silently derive an ML-DSA key from a classical phrase. Either way the
+user "recovers" the wrong account and loses funds.
+
+The two header bytes exist to close that hole:
+
+- **Byte 0 — algorithm tag.** Identifies the post-quantum signature algorithm
+  (`0x01` = ML-DSA-65; `0x02` ML-DSA-87, `0x03` SLH-DSA-128s, `0x04` Falcon-512
+  are reserved). A compliant wallet can tell a PQM-1 / ML-DSA phrase apart from a
+  classical one and **reject or branch instead of silently misderiving** (see the
+  Interop rule below).
+- **Byte 1 — scheme version.** Lets the format evolve — a future v2, or new
+  algorithms — without changing the 24-word shape; older wallets fail closed with
+  a clear "unsupported version" error rather than guessing.
+
+Both bytes are also folded into the SHAKE256 seed derivation, so the algorithm
+and version are cryptographically bound into the derived key.
+
+The cost is 16 bits of the 256-bit payload (240 bits of effective entropy), which
+is immaterial to security but buys self-description and forward compatibility — a
+worthwhile trade for a wallet-recovery format.
+
 ## What it is
 
 - A self-describing 24-word phrase format for post-quantum wallet backup.
